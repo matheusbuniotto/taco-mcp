@@ -1,6 +1,6 @@
 # 🌮 TACO MCP Server - Tabela Nutricional Brasileira para Agentes de IA
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![MCP Protocol](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green.svg)](https://modelcontextprotocol.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![TACO Database](https://img.shields.io/badge/TACO-597%20alimentos-orange.svg)](https://www.nepa.unicamp.br/taco/)
@@ -15,7 +15,7 @@ Conecte agentes de inteligência artificial à maior base de dados nutricionais 
 
 ## 🚀 Instalação Rápida
 
-**Requisito:** Python 3.11+
+**Requisito:** Python 3.10+
 
 ### Opção 1: Instalação Simples (Recomendada)
 
@@ -49,27 +49,58 @@ pip install -e "."
 
 ## 🔗 Integrações
 
-### Hermes Agent (Configuração Simples)
+O `taco-mcp` é um servidor MCP padrão que fala **stdio**: qualquer cliente que consiga iniciar um comando funciona. Os exemplos abaixo usam `uvx`, que baixa e executa o servidor sem instalação global. Se preferir, instale com `pip` (Opção 1) e troque o comando por `taco-mcp`, ou use `python -m taco_mcp`.
 
-**Passo 1:** Instale o pacote
+> **Dica:** apps com interface gráfica (Claude Desktop, Cursor) nem sempre herdam o `PATH` do terminal. Se o cliente não achar o `uvx`, use o caminho absoluto (`which uvx`).
+
+### Claude Code
+
 ```bash
-pip install git+https://github.com/matheusbuniotto/taco-mcp.git
+claude mcp add taco -- uvx --from git+https://github.com/matheusbuniotto/taco-mcp.git taco-mcp
 ```
 
-**Passo 2:** Adicione ao `~/.hermes/config.yaml`:
+Para compartilhar com o time no projeto, adicione `--scope project`. Confira com `claude mcp list`.
 
-```yaml
-mcp_servers:
-  taco:
-    command: "taco-mcp"
-    timeout: 30
+### Claude Desktop
+
+Edite o `claude_desktop_config.json`:
+
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "taco": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/matheusbuniotto/taco-mcp.git", "taco-mcp"]
+    }
+  }
+}
 ```
 
-Pronto! Reinicie o Hermes e as ferramentas estarão disponíveis.
+Reinicie o Claude Desktop.
 
-### Configuração Alternativa (sem instalação global)
+### Codex CLI
 
-Se preferir não instalar globalmente, use com **uv**:
+Pelo terminal:
+
+```bash
+codex mcp add taco -- uvx --from git+https://github.com/matheusbuniotto/taco-mcp.git taco-mcp
+```
+
+Ou edite o `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.taco]
+command = "uvx"
+args = ["--from", "git+https://github.com/matheusbuniotto/taco-mcp.git", "taco-mcp"]
+```
+
+### Hermes Agent
+
+Adicione ao `~/.hermes/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -79,48 +110,50 @@ mcp_servers:
     timeout: 30
 ```
 
-Ou com Python diretamente (requer clone):
+Ou, com o pacote já instalado via `pip`:
 
 ```yaml
 mcp_servers:
   taco:
-    command: "python"
-    args: ["-m", "taco_mcp.server"]
+    command: "taco-mcp"
     timeout: 30
 ```
 
-As ferramentas aparecerão como:
-- `mcp_taco_search_food` - Buscar alimentos
-- `mcp_taco_get_food` - Detalhes do alimento
-- `mcp_taco_calculate_macros` - Calcular macros por grama
-- `mcp_taco_calculate_meal_macros` - Calcular refeição completa
-- `mcp_taco_add_custom_food` - Adicionar alimento customizado
-- `mcp_taco_list_custom_foods` - Listar customizados
-- `mcp_taco_delete_custom_food` - Remover customizado
+Reinicie o Hermes. No Hermes as ferramentas aparecem com o prefixo `mcp_taco_` (por exemplo, `mcp_taco_search_food`).
 
-### Claude Desktop / Outros Clientes MCP
+### Cursor e outros agentes (genérico)
 
-**Clique-e-Configure:**
-
-Edite seu arquivo de configuração do Claude Desktop:
-
-- **Windows:** `%APPDATA%\Claude\settings.json`
-- **Mac:** `~/Library/Application Support/Claude/settings.json`
-- **Linux:** `~/.config/Claude/settings.json`
-
-Adicione:
+Qualquer cliente MCP com suporte a servidores locais via stdio aceita um bloco como este (no Cursor, o arquivo é `~/.cursor/mcp.json` ou `.cursor/mcp.json` no projeto):
 
 ```json
 {
   "mcpServers": {
     "taco": {
-      "command": "taco-mcp"
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/matheusbuniotto/taco-mcp.git", "taco-mcp"]
     }
   }
 }
 ```
 
-Reinicie o Claude Desktop.
+Sem `uvx`, use qualquer um destes comandos equivalentes, depois de instalar com `pip`:
+
+```json
+{ "command": "taco-mcp" }
+{ "command": "python", "args": ["-m", "taco_mcp"] }
+```
+
+### Ferramentas expostas
+
+- `search_food` - Buscar alimentos
+- `get_food` - Detalhes do alimento
+- `calculate_macros` - Calcular macros por grama
+- `calculate_meal_macros` - Calcular refeição completa
+- `add_custom_food` - Adicionar alimento customizado
+- `list_custom_foods` - Listar customizados
+- `delete_custom_food` - Remover customizado
+
+> **Atenção:** os alimentos customizados são gravados no próprio banco SQLite do pacote. Com `uvx`, esse banco fica no cache do uv e pode ser descartado quando o cache é limpo. Para uso contínuo de alimentos customizados, prefira a instalação com `pip`.
 
 ---
 
@@ -368,7 +401,7 @@ Os aliases garantem que quando o usuário diz "comi arroz", o sistema retorne o 
 │   ├── calculate_macros
 │   ├── calculate_meal_macros
 │   └── Gerenciamento de custom_foods
-└── Cliente MCP (Hermes, Claude, etc.)
+└── Cliente MCP (Claude Code, Claude Desktop, Codex, Cursor, Hermes etc.)
 ```
 
 ### Decisões de Design
@@ -398,6 +431,7 @@ taco-mcp/
 │   └── build_db.py               # Constrói banco SQLite
 ├── src/taco_mcp/
 │   ├── __init__.py
+│   ├── __main__.py               # python -m taco_mcp
 │   ├── server.py                 # Implementação MCP
 │   ├── db.py                     # Operações de banco
 │   ├── schemas.py                # Modelos Pydantic

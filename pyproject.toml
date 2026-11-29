@@ -1,7 +1,7 @@
 [project]
 name = "taco-mcp"
 version = "0.1.0"
-description = "MCP server for Brazilian TACO nutritional database"
+description = "Servidor MCP (stdio) da Tabela TACO de composição de alimentos brasileiros, para qualquer agente compatível com MCP"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Matheus Buniotto", email = "matheus@buniotto.dev" }]
